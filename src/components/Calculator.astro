@@ -1,0 +1,74 @@
+---
+import type { ModelRule, ProviderRule } from "../lib/pricing";
+import { costForTokens, formatUsd } from "../lib/pricing";
+
+type Props = {
+  provider: ProviderRule;
+  model: ModelRule;
+  defaultInput?: number;
+  defaultOutput?: number;
+  defaultCached?: number;
+};
+
+const { provider, model, defaultInput = 10000, defaultOutput = 1000, defaultCached = 0 } = Astro.props;
+const initial = costForTokens(model, defaultInput, defaultOutput, defaultCached);
+const modelJson = JSON.stringify({
+  provider: provider.provider,
+  model: model.id,
+  displayName: model.display_name,
+  currency: provider.currency,
+  pricing: model.pricing
+});
+---
+
+<section class="calculator-panel" aria-labelledby="calculator-heading">
+  <div class="panel-header">
+    <div>
+      <p class="eyebrow">{provider.display_name} pricing rule</p>
+      <h2 id="calculator-heading">{model.display_name} Token Cost Calculator</h2>
+    </div>
+    <span class="freshness">Updated {model.updated_at}</span>
+  </div>
+
+  <div class="calculator-grid" data-calculator data-model={modelJson}>
+    <form class="calculator-form">
+      <label>
+        Input tokens
+        <input name="inputTokens" type="number" min="0" step="100" value={defaultInput} inputmode="numeric" />
+      </label>
+      <label>
+        Output tokens
+        <input name="outputTokens" type="number" min="0" step="100" value={defaultOutput} inputmode="numeric" />
+      </label>
+      <label>
+        Cached input tokens
+        <input name="cachedTokens" type="number" min="0" step="100" value={defaultCached} inputmode="numeric" />
+      </label>
+    </form>
+
+    <div class="result-box" aria-live="polite">
+      <p class="result-label">Estimated API cost</p>
+      <strong data-total>{formatUsd(initial.total)}</strong>
+      <dl class="breakdown">
+        <div>
+          <dt>Input</dt>
+          <dd data-input-cost>{formatUsd(initial.input)}</dd>
+        </div>
+        <div>
+          <dt>Cached input</dt>
+          <dd data-cached-cost>{formatUsd(initial.cached)}</dd>
+        </div>
+        <div>
+          <dt>Output</dt>
+          <dd data-output-cost>{formatUsd(initial.output)}</dd>
+        </div>
+        <div>
+          <dt>Per 1,000 requests</dt>
+          <dd data-thousand-cost>{formatUsd(initial.total * 1000)}</dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<script src="/calculator.js" is:inline></script>

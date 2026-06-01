@@ -1,0 +1,50 @@
+---
+import "../styles/global.css";
+import { canonicalUrl, siteName, type SeoConfig } from "../lib/seo";
+
+type Props = {
+  seo: SeoConfig;
+};
+
+const { seo } = Astro.props;
+const canonical = canonicalUrl(seo.canonicalPath);
+const plausibleDomain = import.meta.env.PUBLIC_PLAUSIBLE_DOMAIN;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{seo.title}</title>
+    <meta name="description" content={seo.description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:title" content={seo.title} />
+    <meta property="og:description" content={seo.description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {plausibleDomain && <script defer data-domain={plausibleDomain} src="https://plausible.io/js/script.js"></script>}
+    <slot name="head" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label={`${siteName} home`}>
+        <span class="brand-mark" aria-hidden="true">A</span>
+        <span>{siteName}</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="/openai-gpt5-cost-calculator">GPT-5</a>
+        <a href="/claude-4-cost-calculator">Claude 4</a>
+        <a href="/ai-model-cost-comparison">Compare</a>
+      </nav>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <p>Pricing estimates use public provider rules and may differ from final invoices because discounts, regions, tools, batching, and taxes can change totals.</p>
+    </footer>
+  </body>
+</html>

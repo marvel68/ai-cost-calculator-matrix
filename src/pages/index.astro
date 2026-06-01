@@ -1,0 +1,57 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import RelatedLinks from "../components/RelatedLinks.astro";
+import JsonLd from "../components/JsonLd.astro";
+
+const seo = {
+  title: "AI Cost Calculator Matrix",
+  description: "A lightweight matrix of AI API cost calculators for GPT, Claude, and model pricing comparisons.",
+  canonicalPath: "/"
+};
+---
+
+<BaseLayout seo={seo}>
+  <JsonLd slot="head" name="AI Cost Calculator Matrix" description={seo.description} urlPath="/" />
+  <div class="page-shell">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">AI API pricing search engine</p>
+        <h1>AI Cost Calculator Matrix</h1>
+        <p>Estimate per-request API spend from token counts, compare GPT and Claude pricing, and keep model rules fresh from provider pricing pages.</p>
+        <div class="metric-strip" aria-label="MVP scope">
+          <div class="metric">
+            <span>Pages</span>
+            <strong>3 SEO routes</strong>
+          </div>
+          <div class="metric">
+            <span>Runtime</span>
+            <strong>Static Astro</strong>
+          </div>
+          <div class="metric">
+            <span>Logic</span>
+            <strong>JSON rules</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+    <RelatedLinks
+      links={[
+        {
+          href: "/openai-gpt5-cost-calculator",
+          label: "GPT-5 Cost Calculator",
+          description: "Estimate OpenAI GPT-5 family token costs per request."
+        },
+        {
+          href: "/claude-4-cost-calculator",
+          label: "Claude 4 Cost Calculator",
+          description: "Calculate Claude Sonnet 4 and Opus 4 API spend."
+        },
+        {
+          href: "/ai-model-cost-comparison",
+          label: "AI Model Cost Comparison",
+          description: "Compare GPT and Claude input, cached input, and output pricing."
+        }
+      ]}
+    />
+  </div>
+</BaseLayout>

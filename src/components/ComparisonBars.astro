@@ -1,0 +1,27 @@
+---
+import type { ModelRule } from "../lib/pricing";
+
+type Props = {
+  models: ModelRule[];
+};
+
+const { models } = Astro.props;
+const maxOutput = Math.max(...models.map((model) => model.pricing.output_per_million));
+---
+
+<section class="content-section" aria-labelledby="comparison-heading">
+  <h2 id="comparison-heading">GPT vs Claude Pricing Snapshot</h2>
+  <div class="bar-list">
+    {models.map((model) => (
+      <div class="bar-row">
+        <div class="bar-label">
+          <strong>{model.display_name}</strong>
+          <span>${model.pricing.input_per_million} in / ${model.pricing.output_per_million} out</span>
+        </div>
+        <div class="bar-track" aria-hidden="true">
+          <span style={`width: ${(model.pricing.output_per_million / maxOutput) * 100}%`}></span>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>

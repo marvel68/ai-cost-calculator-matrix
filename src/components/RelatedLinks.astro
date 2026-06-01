@@ -1,0 +1,25 @@
+---
+type LinkItem = {
+  href: string;
+  label: string;
+  description: string;
+};
+
+type Props = {
+  links: LinkItem[];
+};
+
+const { links } = Astro.props;
+---
+
+<section class="content-section" aria-labelledby="related-heading">
+  <h2 id="related-heading">Related Calculators</h2>
+  <div class="related-grid">
+    {links.map((link) => (
+      <a class="related-card" href={link.href}>
+        <strong>{link.label}</strong>
+        <span>{link.description}</span>
+      </a>
+    ))}
+  </div>
+</section>

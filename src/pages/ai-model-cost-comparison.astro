@@ -1,0 +1,88 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Calculator from "../components/Calculator.astro";
+import ComparisonBars from "../components/ComparisonBars.astro";
+import FAQ from "../components/FAQ.astro";
+import JsonLd from "../components/JsonLd.astro";
+import PricingTable from "../components/PricingTable.astro";
+import RelatedLinks from "../components/RelatedLinks.astro";
+import { findModel, findProvider, providers } from "../lib/pricing";
+
+const openai = findProvider("openai");
+const anthropic = findProvider("anthropic");
+const defaultModel = findModel("openai", "gpt-5.4-mini");
+const models = providers.flatMap((provider) => provider.models);
+const seo = {
+  title: "AI Model Cost Comparison | GPT vs Claude Pricing",
+  description: "Compare GPT and Claude API pricing per million tokens and estimate request costs for common AI workloads.",
+  canonicalPath: "/ai-model-cost-comparison"
+};
+---
+
+<BaseLayout seo={seo}>
+  <JsonLd slot="head" name="AI Model Cost Comparison" description={seo.description} urlPath={seo.canonicalPath} />
+  <div class="page-shell">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">GPT vs Claude pricing</p>
+        <h1>AI Model Cost Comparison</h1>
+        <p>Compare OpenAI and Anthropic token prices for high-intent API cost searches. Use the calculator to model a typical request, then scan the table for cheaper input, cached input, and output options.</p>
+        <div class="metric-strip" aria-label="Comparison summary">
+          <div class="metric">
+            <span>Providers</span>
+            <strong>{providers.length}</strong>
+          </div>
+          <div class="metric">
+            <span>Rules</span>
+            <strong>{models.length}</strong>
+          </div>
+          <div class="metric">
+            <span>Cheapest input</span>
+            <strong>${Math.min(...models.map((model) => model.pricing.input_per_million))}/1M</strong>
+          </div>
+        </div>
+      </div>
+      <Calculator provider={openai} model={defaultModel} defaultInput={50000} defaultOutput={5000} />
+    </section>
+
+    <PricingTable models={models} />
+    <ComparisonBars models={[...openai.models.slice(0, 2), ...anthropic.models.slice(0, 2)]} />
+
+    <section class="content-section">
+      <h2>How To Find The Cheapest AI API</h2>
+      <p>The cheapest model depends on token mix. Retrieval-heavy apps often care most about input and cached-input pricing, while agentic coding and content workflows can be dominated by output tokens. Compare both sides before choosing a provider.</p>
+    </section>
+
+    <FAQ
+      items={[
+        {
+          question: "Is GPT or Claude cheaper?",
+          answer: "It depends on the selected model and the input-to-output ratio. Smaller GPT-family models can be cheaper for high-volume input, while Claude pricing varies between Sonnet, Opus, and Haiku tiers."
+        },
+        {
+          question: "Why compare per million tokens?",
+          answer: "Providers publish token pricing per million tokens, which makes it the cleanest unit for comparing models even when actual requests are much smaller."
+        },
+        {
+          question: "What costs are not included?",
+          answer: "This comparison excludes taxes, committed-use discounts, priority processing, regional uplifts, tool calls, web search, file search, and long-context premiums unless those are added as explicit JSON rules."
+        }
+      ]}
+    />
+
+    <RelatedLinks
+      links={[
+        {
+          href: "/openai-gpt5-cost-calculator",
+          label: "GPT-5 Cost Calculator",
+          description: "Calculate OpenAI GPT-family request cost."
+        },
+        {
+          href: "/claude-4-cost-calculator",
+          label: "Claude 4 Cost Calculator",
+          description: "Estimate Anthropic Claude API costs."
+        }
+      ]}
+    />
+  </div>
+</BaseLayout>

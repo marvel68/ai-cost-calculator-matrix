@@ -1,0 +1,86 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Calculator from "../components/Calculator.astro";
+import ComparisonBars from "../components/ComparisonBars.astro";
+import FAQ from "../components/FAQ.astro";
+import JsonLd from "../components/JsonLd.astro";
+import PricingTable from "../components/PricingTable.astro";
+import RelatedLinks from "../components/RelatedLinks.astro";
+import { findModel, findProvider } from "../lib/pricing";
+
+const provider = findProvider("anthropic");
+const model = findModel("anthropic", "claude-sonnet-4-20250514");
+const seo = {
+  title: "Claude 4 Cost Calculator | Anthropic API Pricing Tool",
+  description: "Calculate Claude 4 API pricing from input tokens, output tokens, and cached input token estimates.",
+  canonicalPath: "/claude-4-cost-calculator"
+};
+---
+
+<BaseLayout seo={seo}>
+  <JsonLd slot="head" name="Claude 4 Cost Calculator" description={seo.description} urlPath={seo.canonicalPath} />
+  <div class="page-shell">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Claude token calculator</p>
+        <h1>Claude 4 Cost Calculator</h1>
+        <p>Estimate Anthropic Claude 4 API costs for coding agents, long-context analysis, RAG answers, and automation workflows. The calculator uses provider JSON rules so pricing changes can be refreshed without editing page templates.</p>
+        <div class="metric-strip" aria-label="Claude pricing summary">
+          <div class="metric">
+            <span>Model rule</span>
+            <strong>{model.display_name}</strong>
+          </div>
+          <div class="metric">
+            <span>Input / 1M</span>
+            <strong>${model.pricing.input_per_million}</strong>
+          </div>
+          <div class="metric">
+            <span>Output / 1M</span>
+            <strong>${model.pricing.output_per_million}</strong>
+          </div>
+        </div>
+      </div>
+      <Calculator provider={provider} model={model} />
+    </section>
+
+    <PricingTable models={provider.models} />
+    <ComparisonBars models={provider.models} />
+
+    <section class="content-section">
+      <h2>How Claude API Pricing Works</h2>
+      <p>Claude API costs are estimated from base input tokens, cache write or cache hit tokens, and output tokens. This MVP uses base input, cached input, and output pricing because those are the fastest signals for cost-sensitive search intent.</p>
+    </section>
+
+    <FAQ
+      items={[
+        {
+          question: "Which Claude 4 model does this page use?",
+          answer: "The default calculator uses Claude Sonnet 4 because it is the common high-performance Claude 4 option for developer workloads. The pricing table also includes Claude Opus 4."
+        },
+        {
+          question: "How do cached Claude tokens affect cost?",
+          answer: "Cache hits are billed at a lower rate than base input tokens. Cache writes can be higher than normal input, so high-repeat workloads should track both write and hit behavior."
+        },
+        {
+          question: "Is the 1M context beta included?",
+          answer: "This MVP tracks the standard context pricing rule. Long-context beta pricing can be added as a separate rule once the SEO experiment expands beyond the three starter pages."
+        }
+      ]}
+    />
+
+    <RelatedLinks
+      links={[
+        {
+          href: "/openai-gpt5-cost-calculator",
+          label: "GPT-5 Cost Calculator",
+          description: "Estimate OpenAI token costs for GPT-5 family models."
+        },
+        {
+          href: "/ai-model-cost-comparison",
+          label: "AI Model Cost Comparison",
+          description: "Find the cheapest AI API for common token mixes."
+        }
+      ]}
+    />
+  </div>
+</BaseLayout>
