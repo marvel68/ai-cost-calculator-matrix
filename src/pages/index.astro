@@ -1,39 +1,101 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import FAQ from "../components/FAQ.astro";
 import RelatedLinks from "../components/RelatedLinks.astro";
 import JsonLd from "../components/JsonLd.astro";
+import { providers } from "../lib/pricing";
 
+const faqItems = [
+  {
+    question: "What is AI API pricing?",
+    answer: "AI API pricing is the cost charged by model providers for processing input tokens, generating output tokens, and sometimes reading cached context or using special tools."
+  },
+  {
+    question: "Why do input and output tokens have different prices?",
+    answer: "Output tokens usually require more compute because the model must generate them step by step. That is why output token pricing is often higher than input token pricing."
+  },
+  {
+    question: "How should developers estimate AI application cost?",
+    answer: "Start with average input tokens, average output tokens, expected request volume, and cache hit rate. Then compare models by per-request and per-1,000-request cost."
+  }
+];
 const seo = {
-  title: "AI Cost Calculator Matrix",
-  description: "A lightweight matrix of AI API cost calculators for GPT, Claude, and model pricing comparisons.",
+  title: "AI API Cost Intelligence Hub | Token Pricing Calculators",
+  description: "Estimate AI API costs, compare GPT and Claude pricing, and understand token pricing for RAG, agents, automation, and developer workloads.",
   canonicalPath: "/"
 };
 ---
 
 <BaseLayout seo={seo}>
-  <JsonLd slot="head" name="AI Cost Calculator Matrix" description={seo.description} urlPath="/" />
+  <JsonLd
+    slot="head"
+    name="AI API Cost Intelligence Hub"
+    description={seo.description}
+    urlPath="/"
+    faqItems={faqItems}
+    breadcrumbs={[
+      { name: "AI API Cost Intelligence Hub", urlPath: "/" }
+    ]}
+  />
   <div class="page-shell">
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow">AI API pricing search engine</p>
-        <h1>AI Cost Calculator Matrix</h1>
-        <p>Estimate per-request API spend from token counts, compare GPT and Claude pricing, and keep model rules fresh from provider pricing pages.</p>
+        <p class="eyebrow">AI API pricing intelligence</p>
+        <h1>AI API Cost Intelligence Hub</h1>
+        <p>Estimate API spend from token counts, compare GPT and Claude pricing, and understand how input tokens, output tokens, cached context, and request volume affect production AI costs.</p>
         <div class="metric-strip" aria-label="MVP scope">
           <div class="metric">
-            <span>Pages</span>
-            <strong>3 SEO routes</strong>
+            <span>Providers tracked</span>
+            <strong>{providers.length}</strong>
           </div>
           <div class="metric">
-            <span>Runtime</span>
-            <strong>Static Astro</strong>
+            <span>Pricing rules</span>
+            <strong>{providers.flatMap((provider) => provider.models).length}</strong>
           </div>
           <div class="metric">
-            <span>Logic</span>
-            <strong>JSON rules</strong>
+            <span>Best for</span>
+            <strong>RAG and agents</strong>
           </div>
         </div>
       </div>
     </section>
+
+    <section class="content-section">
+      <h2>What This Hub Helps You Calculate</h2>
+      <div class="insight-grid">
+        <article>
+          <h3>Per-request AI API cost</h3>
+          <p>Estimate how much one model call costs by entering input tokens and output tokens. This is the fastest way to price a chat, agent step, RAG answer, or automation task.</p>
+        </article>
+        <article>
+          <h3>Token pricing differences</h3>
+          <p>Compare base input, cached input, and output token rates. Output-heavy workflows can become expensive even when the prompt is small.</p>
+        </article>
+        <article>
+          <h3>Model cost tradeoffs</h3>
+          <p>Use the comparison page to see when a cheaper model tier is enough and when a premium model may still be worth the higher per-token price.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="content-section two-column">
+      <div>
+        <h2>How AI Token Pricing Works</h2>
+        <p>Most AI APIs charge per million tokens. Input tokens are the instructions, retrieved context, tool results, and conversation history you send to the model. Output tokens are the text or structured response the model generates.</p>
+        <p>For RAG systems and agents, cost depends on more than one prompt. You need to estimate the average context size, the number of model calls per user task, and the percentage of repeated context that can use cached-input pricing.</p>
+      </div>
+      <div>
+        <h2>Common Cost Drivers</h2>
+        <ul class="check-list">
+          <li>Long retrieved documents in RAG prompts</li>
+          <li>Multi-step agent loops with repeated context</li>
+          <li>Large output formats such as code, reports, and JSON</li>
+          <li>Low cache hit rates on repeated system prompts</li>
+          <li>High request volume from automation workflows</li>
+        </ul>
+      </div>
+    </section>
+
     <RelatedLinks
       links={[
         {
@@ -53,5 +115,7 @@ const seo = {
         }
       ]}
     />
+
+    <FAQ items={faqItems} />
   </div>
 </BaseLayout>

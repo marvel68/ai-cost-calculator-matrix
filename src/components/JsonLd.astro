@@ -5,10 +5,18 @@ type Props = {
   name: string;
   description: string;
   urlPath: string;
+  breadcrumbs?: Array<{
+    name: string;
+    urlPath: string;
+  }>;
+  faqItems?: Array<{
+    question: string;
+    answer: string;
+  }>;
 };
 
-const { name, description, urlPath } = Astro.props;
-const jsonLd = {
+const { name, description, urlPath, breadcrumbs = [], faqItems = [] } = Astro.props;
+const software = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   name,
@@ -26,6 +34,36 @@ const jsonLd = {
     priceCurrency: "USD"
   }
 };
+
+const graph: Record<string, any>[] = [software];
+
+if (breadcrumbs.length > 0) {
+  graph.push({
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: breadcrumbs.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      item: canonicalUrl(item.urlPath)
+    }))
+  });
+}
+
+if (faqItems.length > 0) {
+  graph.push({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqItems.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.answer
+      }
+    }))
+  });
+}
 ---
 
-<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+<script type="application/ld+json" set:html={JSON.stringify(graph.length === 1 ? software : graph)} />

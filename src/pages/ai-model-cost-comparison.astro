@@ -12,20 +12,52 @@ const openai = findProvider("openai");
 const anthropic = findProvider("anthropic");
 const defaultModel = findModel("openai", "gpt-5.4-mini");
 const models = providers.flatMap((provider) => provider.models);
+const faqItems = [
+  {
+    question: "Is GPT or Claude cheaper?",
+    answer: "It depends on the selected model and the input-to-output ratio. Smaller GPT-family models can be cheaper for high-volume input, while Claude pricing varies between Sonnet, Opus, and Haiku tiers."
+  },
+  {
+    question: "Why compare per million tokens?",
+    answer: "Providers publish token pricing per million tokens, which makes it the cleanest unit for comparing models even when actual requests are much smaller."
+  },
+  {
+    question: "What costs are not included?",
+    answer: "This comparison excludes taxes, committed-use discounts, priority processing, regional uplifts, tool calls, web search, file search, and long-context premiums unless those are added as explicit JSON rules."
+  },
+  {
+    question: "Which model is best for RAG cost?",
+    answer: "RAG cost depends heavily on input tokens and cache hits because retrieved context can be much longer than the user question. Compare input and cached-input pricing first."
+  },
+  {
+    question: "Which model is best for agent cost?",
+    answer: "Agent cost depends on the number of model calls per task. A cheaper model can win if it completes tasks in fewer retries, while a premium model can be cheaper when it avoids failed loops."
+  }
+];
 const seo = {
-  title: "AI Model Cost Comparison | GPT vs Claude Pricing",
-  description: "Compare GPT and Claude API pricing per million tokens and estimate request costs for common AI workloads.",
+  title: "AI API Pricing Comparison | GPT vs Claude Cost Calculator",
+  description: "Compare GPT and Claude API pricing per million tokens, estimate request cost, and find the cheapest AI API for RAG, agents, and automation.",
   canonicalPath: "/ai-model-cost-comparison"
 };
 ---
 
 <BaseLayout seo={seo}>
-  <JsonLd slot="head" name="AI Model Cost Comparison" description={seo.description} urlPath={seo.canonicalPath} />
+  <JsonLd
+    slot="head"
+    name="AI API Pricing Comparison"
+    description={seo.description}
+    urlPath={seo.canonicalPath}
+    faqItems={faqItems}
+    breadcrumbs={[
+      { name: "AI API Cost Intelligence Hub", urlPath: "/" },
+      { name: "AI API Pricing Comparison", urlPath: seo.canonicalPath }
+    ]}
+  />
   <div class="page-shell">
     <section class="hero">
       <div class="hero-copy">
         <p class="eyebrow">GPT vs Claude pricing</p>
-        <h1>AI Model Cost Comparison</h1>
+        <h1>AI API Pricing Comparison</h1>
         <p>Compare OpenAI and Anthropic token prices for high-intent API cost searches. Use the calculator to model a typical request, then scan the table for cheaper input, cached input, and output options.</p>
         <div class="metric-strip" aria-label="Comparison summary">
           <div class="metric">
@@ -53,22 +85,27 @@ const seo = {
       <p>The cheapest model depends on token mix. Retrieval-heavy apps often care most about input and cached-input pricing, while agentic coding and content workflows can be dominated by output tokens. Compare both sides before choosing a provider.</p>
     </section>
 
-    <FAQ
-      items={[
-        {
-          question: "Is GPT or Claude cheaper?",
-          answer: "It depends on the selected model and the input-to-output ratio. Smaller GPT-family models can be cheaper for high-volume input, while Claude pricing varies between Sonnet, Opus, and Haiku tiers."
-        },
-        {
-          question: "Why compare per million tokens?",
-          answer: "Providers publish token pricing per million tokens, which makes it the cleanest unit for comparing models even when actual requests are much smaller."
-        },
-        {
-          question: "What costs are not included?",
-          answer: "This comparison excludes taxes, committed-use discounts, priority processing, regional uplifts, tool calls, web search, file search, and long-context premiums unless those are added as explicit JSON rules."
-        }
-      ]}
-    />
+    <section class="content-section two-column">
+      <div>
+        <h2>GPT vs Claude Cost Patterns</h2>
+        <p>For input-heavy RAG workflows, low input and cached-input pricing can matter more than output pricing. For writing, coding, and report generation, output token pricing often becomes the main cost driver.</p>
+        <p>For agents, compare total task cost instead of one model call. A lower per-token model is not always cheaper if it needs more retries or more tool loops to finish the job.</p>
+      </div>
+      <div>
+        <h2>Compare These Before Choosing</h2>
+        <ul class="check-list">
+          <li>Average input tokens per request</li>
+          <li>Average output tokens per request</li>
+          <li>Expected requests per day or month</li>
+          <li>Cache hit rate for repeated context</li>
+          <li>Number of model calls per user task</li>
+        </ul>
+      </div>
+    </section>
+
+    <p class="source-note">Pricing sources: <a href={openai.source_url} rel="nofollow">OpenAI</a> and <a href={anthropic.source_url} rel="nofollow">Anthropic</a>. Estimates are intended for planning and keyword research, not invoice reconciliation.</p>
+
+    <FAQ items={faqItems} />
 
     <RelatedLinks
       links={[

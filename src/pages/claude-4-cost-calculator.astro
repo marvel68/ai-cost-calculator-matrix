@@ -10,15 +10,47 @@ import { findModel, findProvider } from "../lib/pricing";
 
 const provider = findProvider("anthropic");
 const model = findModel("anthropic", "claude-sonnet-4-20250514");
+const faqItems = [
+  {
+    question: "Which Claude 4 model does this page use?",
+    answer: "The default calculator uses Claude Sonnet 4 because it is the common high-performance Claude 4 option for developer workloads. The pricing table also includes Claude Opus 4."
+  },
+  {
+    question: "How do cached Claude tokens affect cost?",
+    answer: "Cache hits are billed at a lower rate than base input tokens. Cache writes can be higher than normal input, so high-repeat workloads should track both write and hit behavior."
+  },
+  {
+    question: "Is the 1M context beta included?",
+    answer: "This MVP tracks the standard context pricing rule. Long-context beta pricing can be added as a separate rule once the SEO experiment expands beyond the three starter pages."
+  },
+  {
+    question: "How should I estimate Claude cost for an agent?",
+    answer: "Estimate the average tokens per step, the expected number of steps per task, and the final response length. Multiply the per-step cost by the average number of model calls."
+  },
+  {
+    question: "Is Claude Sonnet 4 cheaper than Claude Opus 4?",
+    answer: "Claude Sonnet 4 is usually cheaper per token than Claude Opus 4. Opus can still be useful when higher reasoning quality reduces retries, manual review, or failed agent loops."
+  }
+];
 const seo = {
   title: "Claude 4 Cost Calculator | Anthropic API Pricing Tool",
-  description: "Calculate Claude 4 API pricing from input tokens, output tokens, and cached input token estimates.",
+  description: "Calculate Claude 4 API pricing from input tokens, output tokens, cached input tokens, and agent or RAG request volume.",
   canonicalPath: "/claude-4-cost-calculator"
 };
 ---
 
 <BaseLayout seo={seo}>
-  <JsonLd slot="head" name="Claude 4 Cost Calculator" description={seo.description} urlPath={seo.canonicalPath} />
+  <JsonLd
+    slot="head"
+    name="Claude 4 Cost Calculator"
+    description={seo.description}
+    urlPath={seo.canonicalPath}
+    faqItems={faqItems}
+    breadcrumbs={[
+      { name: "AI API Cost Intelligence Hub", urlPath: "/" },
+      { name: "Claude 4 Cost Calculator", urlPath: seo.canonicalPath }
+    ]}
+  />
   <div class="page-shell">
     <section class="hero">
       <div class="hero-copy">
@@ -51,22 +83,27 @@ const seo = {
       <p>Claude API costs are estimated from base input tokens, cache write or cache hit tokens, and output tokens. This MVP uses base input, cached input, and output pricing because those are the fastest signals for cost-sensitive search intent.</p>
     </section>
 
-    <FAQ
-      items={[
-        {
-          question: "Which Claude 4 model does this page use?",
-          answer: "The default calculator uses Claude Sonnet 4 because it is the common high-performance Claude 4 option for developer workloads. The pricing table also includes Claude Opus 4."
-        },
-        {
-          question: "How do cached Claude tokens affect cost?",
-          answer: "Cache hits are billed at a lower rate than base input tokens. Cache writes can be higher than normal input, so high-repeat workloads should track both write and hit behavior."
-        },
-        {
-          question: "Is the 1M context beta included?",
-          answer: "This MVP tracks the standard context pricing rule. Long-context beta pricing can be added as a separate rule once the SEO experiment expands beyond the three starter pages."
-        }
-      ]}
-    />
+    <section class="content-section two-column">
+      <div>
+        <h2>Claude Cost Drivers</h2>
+        <p>Claude costs increase when prompts include long files, retrieved knowledge base chunks, multi-message conversation history, or repeated agent state. Output-heavy tasks such as drafting, coding, and analysis reports can also dominate the invoice.</p>
+        <p>Cache behavior is especially important for Claude workloads that reuse a large system prompt, schema, policy, or repository context across many requests.</p>
+      </div>
+      <div>
+        <h2>Best Use Cases To Model</h2>
+        <ul class="check-list">
+          <li>Long-context document analysis</li>
+          <li>RAG answers over large knowledge bases</li>
+          <li>Agent workflows with repeated tool context</li>
+          <li>Code review and software engineering tasks</li>
+          <li>Enterprise automation with stable prompts</li>
+        </ul>
+      </div>
+    </section>
+
+    <p class="source-note">Pricing source: <a href={provider.source_url} rel="nofollow">Anthropic pricing page</a>. Last local rule update: {model.updated_at}. Estimates exclude taxes, discounts, long-context beta premiums, and tool-specific charges.</p>
+
+    <FAQ items={faqItems} />
 
     <RelatedLinks
       links={[
