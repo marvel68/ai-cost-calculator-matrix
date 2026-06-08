@@ -1,0 +1,136 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Calculator from "../components/Calculator.astro";
+import ComparisonBars from "../components/ComparisonBars.astro";
+import FAQ from "../components/FAQ.astro";
+import JsonLd from "../components/JsonLd.astro";
+import PricingTable from "../components/PricingTable.astro";
+import RelatedLinks from "../components/RelatedLinks.astro";
+import { findModel, findProvider, providers } from "../lib/pricing";
+
+const openai = findProvider("openai");
+const anthropic = findProvider("anthropic");
+const defaultModel = findModel("openai", "gpt-5.4-mini");
+const models = providers.flatMap((provider) => provider.models);
+const cheapestInput = models.reduce((best, model) =>
+  model.pricing.input_per_million < best.pricing.input_per_million ? model : best
+);
+const cheapestOutput = models.reduce((best, model) =>
+  model.pricing.output_per_million < best.pricing.output_per_million ? model : best
+);
+const faqItems = [
+  {
+    question: "What is the cheapest AI API?",
+    answer: "The cheapest AI API depends on token mix. Input-heavy RAG workloads should compare input and cached-input pricing, while writing and coding workloads should compare output pricing."
+  },
+  {
+    question: "Is GPT cheaper than Claude?",
+    answer: "Sometimes. GPT and Claude pricing varies by model tier, input tokens, output tokens, cache behavior, and the number of model calls needed to complete a task."
+  },
+  {
+    question: "Why compare cached input pricing?",
+    answer: "Cached input pricing matters when the same prompt prefix, policy, schema, or context is reused across many requests. It can materially reduce repeated-context workloads."
+  },
+  {
+    question: "How do I compare AI API cost for agents?",
+    answer: "Estimate cost per model call, then multiply by average agent steps per task. A model with higher token pricing can be cheaper if it finishes tasks with fewer retries."
+  },
+  {
+    question: "What should I compare before choosing an AI model?",
+    answer: "Compare input price, output price, cached-input price, context requirements, expected retries, latency needs, and quality requirements for your workflow."
+  }
+];
+const seo = {
+  title: "AI API Pricing Comparison | Cheapest AI API Calculator",
+  description: "Compare GPT and Claude API pricing, estimate per-request cost, and find the cheapest AI API for RAG, agents, automation, and developer workflows.",
+  canonicalPath: "/ai-api-pricing-comparison"
+};
+---
+
+<BaseLayout seo={seo}>
+  <JsonLd
+    slot="head"
+    name="AI API Pricing Comparison"
+    description={seo.description}
+    urlPath={seo.canonicalPath}
+    faqItems={faqItems}
+    breadcrumbs={[
+      { name: "AI API Cost Intelligence Hub", urlPath: "/" },
+      { name: "AI API Pricing Comparison", urlPath: seo.canonicalPath }
+    ]}
+  />
+  <div class="page-shell">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">GPT vs Claude pricing</p>
+        <h1>AI API Pricing Comparison</h1>
+        <p>Compare OpenAI and Anthropic API pricing by input tokens, cached input tokens, output tokens, and production request volume. Use this page to evaluate GPT vs Claude cost before choosing a model.</p>
+        <div class="metric-strip" aria-label="AI API pricing comparison summary">
+          <div class="metric">
+            <span>Models compared</span>
+            <strong>{models.length}</strong>
+          </div>
+          <div class="metric">
+            <span>Cheapest input</span>
+            <strong>{cheapestInput.display_name}</strong>
+          </div>
+          <div class="metric">
+            <span>Cheapest output</span>
+            <strong>{cheapestOutput.display_name}</strong>
+          </div>
+        </div>
+      </div>
+      <Calculator provider={openai} model={defaultModel} defaultInput={50000} defaultOutput={5000} />
+    </section>
+
+    <PricingTable models={models} />
+    <ComparisonBars models={[...openai.models.slice(0, 3), ...anthropic.models.slice(0, 3)]} />
+
+    <section class="content-section two-column">
+      <div>
+        <h2>How To Compare AI API Pricing</h2>
+        <p>Start with the real token pattern of your workflow. A chatbot might have short input and moderate output. A RAG workflow often has large input because retrieved chunks are included. An agent may run several model calls for one user task.</p>
+        <p>After estimating one request, scale the result to 1,000 requests and then to monthly traffic. That exposes costs that are invisible when you only compare per-million-token rates.</p>
+      </div>
+      <div>
+        <h2>Best Comparison Signals</h2>
+        <ul class="check-list">
+          <li>Input token price for RAG and long context</li>
+          <li>Output token price for writing and coding</li>
+          <li>Cached-input price for repeated prompts</li>
+          <li>Average model calls per workflow</li>
+          <li>Retry rate and quality requirements</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="content-section">
+      <h2>Cheapest AI API Is Workflow-Dependent</h2>
+      <p>A model with the lowest input price is not always the cheapest overall. If your workload generates long answers, output pricing matters more. If your agent retries often, reliability and task completion rate can matter more than the listed token price.</p>
+    </section>
+
+    <p class="source-note">Pricing sources: <a href={openai.source_url} rel="nofollow">OpenAI</a> and <a href={anthropic.source_url} rel="nofollow">Anthropic</a>. Estimates are intended for planning and SEO research, not invoice reconciliation.</p>
+
+    <FAQ items={faqItems} />
+
+    <RelatedLinks
+      links={[
+        {
+          href: "/gpt-cost-calculator",
+          label: "GPT Cost Calculator",
+          description: "Estimate OpenAI GPT request cost from token counts."
+        },
+        {
+          href: "/claude-cost-calculator",
+          label: "Claude Cost Calculator",
+          description: "Estimate Anthropic Claude request and agent cost."
+        },
+        {
+          href: "/openai-gpt5-cost-calculator",
+          label: "GPT-5 Cost Calculator",
+          description: "Use a model-specific GPT-5 cost estimator."
+        }
+      ]}
+    />
+  </div>
+</BaseLayout>

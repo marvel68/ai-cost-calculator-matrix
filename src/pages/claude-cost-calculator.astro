@@ -1,0 +1,128 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Calculator from "../components/Calculator.astro";
+import ComparisonBars from "../components/ComparisonBars.astro";
+import FAQ from "../components/FAQ.astro";
+import JsonLd from "../components/JsonLd.astro";
+import PricingTable from "../components/PricingTable.astro";
+import RelatedLinks from "../components/RelatedLinks.astro";
+import { findModel, findProvider } from "../lib/pricing";
+
+const provider = findProvider("anthropic");
+const model = findModel("anthropic", "claude-sonnet-4-20250514");
+const faqItems = [
+  {
+    question: "How do I calculate Claude API cost?",
+    answer: "Enter input tokens, output tokens, and any cached input tokens. The calculator applies Claude pricing per million tokens to estimate per-request and per-1,000-request cost."
+  },
+  {
+    question: "Which Claude model should I estimate first?",
+    answer: "Claude Sonnet is a useful default for many developer workloads. Claude Opus is more expensive and should be modeled when quality or reasoning depth may reduce retries."
+  },
+  {
+    question: "Why does Claude caching matter?",
+    answer: "Claude workloads often reuse long instructions, policies, schemas, or context. Cache hits can reduce repeated input cost, while cache writes may have a separate price."
+  },
+  {
+    question: "How do I estimate Claude cost for long documents?",
+    answer: "Estimate the number of document tokens included in the prompt, add the user question, then add expected output tokens. Long document context usually makes input cost the main driver."
+  },
+  {
+    question: "How do agent loops affect Claude cost?",
+    answer: "Each agent step can trigger another model call. Multiply the per-step estimate by the average number of steps and expected task volume."
+  }
+];
+const seo = {
+  title: "Claude Cost Calculator | Anthropic API Pricing Estimator",
+  description: "Estimate Claude API cost from input tokens, output tokens, cached context, long-document prompts, and agent request volume.",
+  canonicalPath: "/claude-cost-calculator"
+};
+---
+
+<BaseLayout seo={seo}>
+  <JsonLd
+    slot="head"
+    name="Claude Cost Calculator"
+    description={seo.description}
+    urlPath={seo.canonicalPath}
+    faqItems={faqItems}
+    breadcrumbs={[
+      { name: "AI API Cost Intelligence Hub", urlPath: "/" },
+      { name: "Claude Cost Calculator", urlPath: seo.canonicalPath }
+    ]}
+  />
+  <div class="page-shell">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Anthropic API cost estimator</p>
+        <h1>Claude Cost Calculator</h1>
+        <p>Estimate Claude API pricing for chat, document analysis, RAG workflows, software agents, and automation. Model base input, cached input, output tokens, and request volume before shipping.</p>
+        <div class="metric-strip" aria-label="Claude pricing summary">
+          <div class="metric">
+            <span>Default model</span>
+            <strong>{model.display_name}</strong>
+          </div>
+          <div class="metric">
+            <span>Input / 1M</span>
+            <strong>${model.pricing.input_per_million}</strong>
+          </div>
+          <div class="metric">
+            <span>Output / 1M</span>
+            <strong>${model.pricing.output_per_million}</strong>
+          </div>
+        </div>
+      </div>
+      <Calculator provider={provider} model={model} defaultInput={40000} defaultOutput={4000} />
+    </section>
+
+    <PricingTable models={provider.models} />
+    <ComparisonBars models={provider.models} />
+
+    <section class="content-section two-column">
+      <div>
+        <h2>How Claude Pricing Works</h2>
+        <p>Claude API pricing separates base input tokens, cache-related tokens, and generated output tokens. Long prompts can make input cost meaningful, while long answers, code, and analysis reports can make output cost dominate.</p>
+        <p>For long-document and agent workloads, estimate both the first call and repeated calls. Reused system context, schemas, repository context, or policy text can change the cost profile when caching applies.</p>
+      </div>
+      <div>
+        <h2>Claude Workloads To Model</h2>
+        <ul class="check-list">
+          <li>Long-context document analysis</li>
+          <li>Enterprise support and policy agents</li>
+          <li>RAG over knowledge bases</li>
+          <li>Code review and engineering assistants</li>
+          <li>Structured extraction from large files</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="content-section">
+      <h2>Claude Cost Example</h2>
+      <p>A Claude workflow with 40,000 input tokens and 4,000 output tokens may be reasonable for one analysis request, but agent retries and multi-step tasks can multiply the cost quickly. Use per-1,000-request output to estimate production scale.</p>
+    </section>
+
+    <p class="source-note">Pricing source: <a href={provider.source_url} rel="nofollow">Anthropic pricing page</a>. Last local rule update: {model.updated_at}. Estimates exclude taxes, discounts, long-context beta premiums, and tool-specific charges.</p>
+
+    <FAQ items={faqItems} />
+
+    <RelatedLinks
+      links={[
+        {
+          href: "/claude-4-cost-calculator",
+          label: "Claude 4 Cost Calculator",
+          description: "Narrow the estimate to Claude 4 model pricing."
+        },
+        {
+          href: "/gpt-cost-calculator",
+          label: "GPT Cost Calculator",
+          description: "Compare Claude cost against OpenAI GPT pricing."
+        },
+        {
+          href: "/ai-api-pricing-comparison",
+          label: "AI API Pricing Comparison",
+          description: "Compare Claude, GPT, input, cached input, and output rates."
+        }
+      ]}
+    />
+  </div>
+</BaseLayout>
