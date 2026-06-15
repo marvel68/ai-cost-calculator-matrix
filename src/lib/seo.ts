@@ -8,5 +8,6 @@ export type SeoConfig = {
 
 export function canonicalUrl(path: string): string {
   const site = import.meta.env.PUBLIC_SITE_URL || "https://ai-cost-calculator-matrix.pages.dev";
-  return new URL(path, site).toString();
+  const normalizedPath = path === "/" || path.endsWith("/") ? path : `${path}/`;
+  return new URL(normalizedPath, site).toString();
 }

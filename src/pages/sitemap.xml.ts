@@ -3,11 +3,11 @@ import type { APIRoute } from "astro";
 const site = import.meta.env.PUBLIC_SITE_URL || "https://ai-cost-calculator-matrix.pages.dev";
 const paths = [
   "/",
-  "/gpt-cost-calculator",
-  "/claude-cost-calculator",
-  "/ai-api-pricing-comparison",
-  "/openai-gpt5-cost-calculator",
-  "/claude-4-cost-calculator"
+  "/gpt-cost-calculator/",
+  "/claude-cost-calculator/",
+  "/ai-api-pricing-comparison/",
+  "/openai-gpt5-cost-calculator/",
+  "/claude-4-cost-calculator/"
 ];
 
 export const GET: APIRoute = () => {
