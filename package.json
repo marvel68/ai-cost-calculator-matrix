@@ -6,11 +6,16 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview",
-    "check:pricing": "python scripts/check_pricing.py"
+    "preview": "npm run build && wrangler dev",
+    "check:pricing": "python scripts/check_pricing.py",
+    "deploy": "npm run build && wrangler deploy",
+    "cf-typegen": "wrangler types"
   },
   "dependencies": {
+    "@astrojs/cloudflare": "12",
     "astro": "^5.9.0"
   },
-  "devDependencies": {}
+  "devDependencies": {
+    "wrangler": "^4.95.0"
+  }
 }
